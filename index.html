@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Neon Tic Tac Toe 4x4</title>
+
+<style>
+:root{
+  --bg:#020617;
+  --glass:rgba(255,255,255,0.08);
+  --border:rgba(255,255,255,0.15);
+  --neon:#38bdf8;
+  --x:#22c55e;
+  --o:#f472b6;
+}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background:radial-gradient(circle at top, #020617, #000);
+  font-family:'Segoe UI',sans-serif;
+  color:white;
+}
+
+.container{
+  width:100%;
+  max-width:420px;
+  padding:25px;
+}
+
+.card{
+  background:var(--glass);
+  backdrop-filter:blur(14px);
+  border:1px solid var(--border);
+  border-radius:22px;
+  padding:25px;
+  box-shadow:0 0 40px rgba(56,189,248,0.2);
+}
+
+.header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:20px;
+}
+
+.logo{
+  font-size:22px;
+  font-weight:700;
+  letter-spacing:1px;
+}
+
+.status{
+  font-size:14px;
+  opacity:0.85;
+}
+
+.board{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:14px;
+  margin:20px 0;
+}
+
+.cell{
+  aspect-ratio:1;
+  border-radius:18px;
+  background:rgba(255,255,255,0.05);
+  border:1px solid var(--border);
+  font-size:42px;
+  font-weight:700;
+  color:var(--neon);
+  cursor:pointer;
+  transition:0.25s;
+}
+
+.cell:hover{
+  transform:scale(1.06);
+  box-shadow:0 0 18px var(--neon);
+}
+
+.cell.X{color:var(--x)}
+.cell.O{color:var(--o)}
+
+.footer{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.restart{
+  background:linear-gradient(135deg,var(--neon),#60a5fa);
+  border:none;
+  padding:10px 22px;
+  border-radius:999px;
+  font-weight:600;
+  cursor:pointer;
+  transition:0.25s;
+}
+
+.restart:hover{
+  transform:scale(1.05);
+}
+
+.credit{
+  font-size:12px;
+  opacity:0.6;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <div class="card">
+    
+    <div class="header">
+      <div class="logo">🎮 Neon TTT</div>
+      <div class="status" id="status">Player X Turn</div>
+    </div>
+
+    <div class="board" id="board"></div>
+
+    <div class="footer">
+      <button class="restart" onclick="restart()">Restart</button>
+      <div class="credit">4×4 Mode</div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const board=document.getElementById("board");
+const statusText=document.getElementById("status");
+
+let current="X";
+let active=true;
+let cells=[];
+
+const wins=[
+[0,1,2,3],[4,5,6,7],[8,9,10,11],[12,13,14,15],
+[0,4,8,12],[1,5,9,13],[2,6,10,14],[3,7,11,15],
+[0,5,10,15],[3,6,9,12]
+];
+
+function init(){
+  board.innerHTML="";
+  cells=[];
+  for(let i=0;i<16;i++){
+    const c=document.createElement("button");
+    c.className="cell";
+    c.onclick=()=>play(c,i);
+    board.appendChild(c);
+    cells.push(c);
+  }
+}
+
+function play(cell,i){
+  if(!active||cell.textContent) return;
+
+  cell.textContent=current;
+  cell.classList.add(current);
+
+  if(check()){
+    statusText.textContent=`🔥 Player ${current} Wins!`;
+    active=false;
+    return;
+  }
+
+  if(cells.every(c=>c.textContent)){
+    statusText.textContent="🤝 Draw Game";
+    active=false;
+    return;
+  }
+
+  current=current==="X"?"O":"X";
+  statusText.textContent=`Player ${current} Turn`;
+}
+
+function check(){
+  return wins.some(p=>p.every(i=>cells[i].textContent===current));
+}
+
+function restart(){
+  current="X";
+  active=true;
+  statusText.textContent="Player X Turn";
+  init();
+}
+
+init();
+</script>
+
+</body>
+</html>
